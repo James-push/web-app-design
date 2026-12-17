@@ -31,6 +31,19 @@ Create a Custom GPT or a Project, upload the files, and paste `SKILL.md` into it
 Put the folder in your repo and tell the assistant to read `web-app-design/SKILL.md` first (for example from
 `AGENTS.md` or your editor's rules file).
 
+## Modes
+
+Type a mode after the skill name, for example `/web-app-design audit src/pages/users`:
+
+| Mode | Does |
+| --- | --- |
+| `audit` | Checks a screen or app against the system and lists problems with fixes. Changes nothing. |
+| `suggest` | Proposes up to three better ways to build a screen, and recommends one. |
+| `new` | Starts a new app: copies the files, sets your brand, builds the layout and screens. |
+| `restyle` | Moves an existing app onto the system, one component type at a time. |
+| `add <component>` | Adds one component, such as `table`, `drawer` or `settings`. |
+| `fix` | Runs the audit and applies the fixes. |
+
 ## Use it without an AI
 
 1. Copy `tokens.css`, `components.css`, `motion.js` and `assets/icons.js` into your project.

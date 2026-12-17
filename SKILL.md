@@ -1,6 +1,6 @@
 ---
 name: web-app-design
-description: A ready design system for web systems people work in — admin panels, dashboards, internal tools, CRMs, list-and-edit screens, settings, sign-in. Apple-style shell (sidebar · stage · drawer), light and dark, a user Custom theme, tokens, components, springs and a live gallery. Use when starting a new web system or restyling an existing one, when adding a screen or component to one, or when the user asks for "our design system", "the house style", the component gallery, or for a screen to match it.
+description: A ready design system for web systems people work in — admin panels, dashboards, internal tools, CRMs, list-and-edit screens, settings, sign-in. Apple-style shell (sidebar · stage · drawer), light and dark, a user Custom theme, tokens, components, springs and a live gallery. Use when starting a new web system or restyling an existing one, when adding a screen or component to one, or when the user asks for "our design system", "the house style", the component gallery, or for a screen to match it. Modes: audit, suggest, new, restyle, add <component>, fix.
 ---
 
 # web-app-design
@@ -19,6 +19,51 @@ gallery. Everything here came out of a shipped internal app and was renamed to g
 | `gallery.html` | Every token and component live, with Light/Dark/System and Default/Custom switches. Open it through any static server (or `node serve.mjs` → http://localhost:5180/gallery.html). Copy markup from it. |
 | `assets/` | `icons.js` (Ionicons outline, MIT), placeholder `logo.svg`, `logo-white.svg`, `photo.svg`. |
 | `references/` | The why and the details: `foundations.md`, `components.md`, `patterns.md`, `motion.md`, `brand.md`, `accessibility.md`. Read the one you need. |
+
+## Modes
+
+The first word after the skill name picks a mode (`/web-app-design audit`). The rest is the target: a file,
+folder, URL or screen name. No target: the screen or files the user is working on. No mode: follow the request.
+
+### audit — find problems, change nothing
+1. Read the target's markup and styles; open it in a browser if one is available, in light and dark and at 375px.
+2. Check, in this order: tokens (hard-coded colours, sizes, shadows), layout (shell, 16px rhythm, alignment),
+   components (right class, one primary per area, icon buttons named), states (empty, loading, error, disabled,
+   focus), dark mode and Custom, phone width, accessibility (`references/accessibility.md`), copy (plain sentences).
+3. Report a numbered list, worst first, grouped **Must fix / Should fix / Nice to have**. Each item: where
+   (`file:line` or the screen part), what is wrong, the fix in one or two lines (the class or token to use).
+4. End with a score out of 10 per area and the three fixes that would help most. Edit nothing.
+
+### suggest — a better approach
+1. Find what the screen is for and what people do most on it.
+2. Compare it with the patterns in `references/patterns.md`. Look for the bigger wins first: wrong pattern
+   (a long form that should be a list + edit drawer, a page of cards that should be a table, a confirm dialog that
+   should be Undo, a settings page of loose fields that should be `.set-row`s), missing answer-first numbers,
+   too many primary buttons, steps that could be one.
+3. Give at most three proposals. Each: the problem it solves in one sentence, the new layout, the markup from
+   `gallery.html` to use, and what it costs to change. Recommend one. Edit nothing until the user picks.
+
+### new — start a web app
+1. Ask once for: app name, accent colour (or use the default), logo files (or the placeholders), sign-in
+   provider, and the main screens.
+2. Copy `tokens.css`, `components.css`, `motion.js`, `assets/icons.js` (and `addons/board.css` only if a board is
+   needed) into the project. Set the brand slots (`references/brand.md`) and the pre-paint script.
+3. Build the shell, then one screen per main section from the patterns, each with its empty, loading and error
+   states. Check light, dark and 375px.
+
+### restyle — move an existing app onto the system
+1. Run **audit** first and show it.
+2. Keep the framework, routes, data and behaviour. Map existing colours onto the token names.
+3. Change one kind of component at a time — buttons, fields, cards, tables, dialogs, menus, then the shell —
+   checking the app still works after each. Finish with states and dark mode. Report before/after per screen.
+
+### add <component> — add one component
+Find the component in `references/components.md` and its markup in `gallery.html`. Copy it, wire it to the
+project's real data and events, add its states, and check it in both themes. Unknown name: list the closest ones.
+
+### fix — audit, then repair
+Run **audit**, then apply the Must fix and Should fix items, smallest safe change first, without changing
+behaviour. Re-check, then report what was fixed and what was left and why.
 
 ## Start a new web system
 
@@ -44,7 +89,7 @@ migrate frameworks to adopt this; the CSS is plain and works with any.
 - **Feedback on press.** Everything tappable scales to .96 on `:active`.
 - **Springs for anything touched**, critically damped by default; a little bounce only after a flick or a drop.
 - **Reduced motion and transparency** are honoured everywhere (tokens and components already do it).
-- **Plain sentences.** "Moved Alex Rivera to Room 2", not "Assignment updated successfully".
+- **Plain sentences.** "Moved Alex Rivera to Project B", not "Assignment updated successfully".
 - **Undo over confirm.** A dialog only for what can't be undone; everything else gets the Undo banner.
 - **Logo in colour and white**; dark mode is a first-class theme, never an afterthought.
 - **Readable on any colour**: text on a user-picked colour uses `Motion.inkOn()`.
