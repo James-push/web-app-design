@@ -1,0 +1,25 @@
+{
+  "name": "web-app-design",
+  "version": "1.0.0",
+  "description": "A ready design system for web apps people work in: tokens, components, motion, a live gallery, and audit/suggest/fix modes.",
+  "author": { "name": "James-push", "url": "https://github.com/James-push" },
+  "homepage": "https://github.com/James-push/web-app-design",
+  "repository": "https://github.com/James-push/web-app-design",
+  "license": "MIT",
+  "keywords": ["skills", "design-system", "dashboard", "admin", "ui", "css"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Web App Design",
+    "shortDescription": "A ready design system for dashboards, admin panels and internal tools.",
+    "longDescription": "A ready design system for web apps people work in: tokens, components, motion, a live gallery, and audit/suggest/fix modes.",
+    "developerName": "James-push",
+    "category": "Design",
+    "capabilities": [],
+    "websiteURL": "https://github.com/James-push/web-app-design",
+    "defaultPrompt": [
+      "Audit this screen against the web-app-design system.",
+      "Suggest a better way to build this settings page.",
+      "Start a new admin dashboard with web-app-design."
+    ]
+  }
+}

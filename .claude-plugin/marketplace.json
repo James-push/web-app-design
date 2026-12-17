@@ -1,0 +1,19 @@
+{
+  "name": "web-app-design",
+  "description": "A ready design system for web apps people work in: tokens, components, motion, a live gallery, and audit/suggest/fix modes.",
+  "owner": { "name": "James-push" },
+  "plugins": [
+    {
+      "name": "web-app-design",
+      "description": "A ready design system for web apps people work in: tokens, components, motion, a live gallery, and audit/suggest/fix modes.",
+      "version": "1.0.0",
+      "source": "./",
+      "skills": ["./skills/web-app-design"],
+      "author": { "name": "James-push" },
+      "homepage": "https://github.com/James-push/web-app-design",
+      "repository": "https://github.com/James-push/web-app-design",
+      "license": "MIT",
+      "keywords": ["skills", "design-system", "dashboard", "admin", "ui", "css"]
+    }
+  ]
+}

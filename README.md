@@ -1,64 +1,154 @@
-# web-app-design
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/wordmark-dark.svg" />
+    <img src="docs/wordmark-light.svg" alt="web-app-design" width="420" />
+  </picture>
+</p>
 
-A ready design system for web apps people work in: admin panels, dashboards, internal tools, CRMs, settings and
-sign-in. Apple-style layout (sidebar · page · drawer), light and dark, a user Custom theme, plain CSS tokens and
-components, small spring animations, and a live gallery of every part. No framework, no build step.
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-24292f?style=flat" alt="MIT License" /></a>
+  &nbsp;
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.0.0-0071e3?style=flat" alt="Version 1.0.0" /></a>
+  &nbsp;
+  <img src="https://img.shields.io/badge/agents-Claude%20%C2%B7%20Codex%20%C2%B7%20Cursor-24292f?style=flat" alt="Works with Claude, Codex and Cursor" />
+  &nbsp;
+  <img src="https://img.shields.io/badge/no%20build-plain%20CSS%20%2B%20JS-24292f?style=flat" alt="Plain CSS and JS" />
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/shell-dark.png" />
+    <img src="docs/shell-light.png" alt="An admin app built with web-app-design: sidebar, dashboard numbers, a table and a details drawer" width="100%" />
+  </picture>
+</p>
+
+**web-app-design** is an Agent Skill and a ready design system for web apps people work in: admin panels,
+dashboards, internal tools, CRMs, settings and sign-in. It gives your coding agent one calm, Apple-style look to
+build with (sidebar · page · drawer, light and dark, a user Custom theme), plain CSS tokens and components, small
+spring animations, a live gallery of every part, and modes to audit, suggest, restyle and fix screens.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/controls-light.png" alt="Buttons, form fields, toggle, segmented control, choice cards and chips" /></td>
+    <td width="50%"><img src="docs/data-dark.png" alt="A people table and an activity log in dark mode" /></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="docs/signin-light.png" alt="Sign-in page with a washed-out photo, a logo and a white card" /></td>
+  </tr>
+</table>
 
 ## Install
 
-### Any AI coding agent (Claude Code, Codex, Cursor, Copilot and others)
-
-```sh
-npx skills add James-push/web-app-design
+```bash
+npx skills add https://github.com/James-push/web-app-design --skill "web-app-design"
 ```
 
-This uses the open `skills` installer and asks which agents to install for.
+That installs the skill with the [`npx skills`](https://github.com/vercel-labs/agent-skills) CLI and asks which
+agents to add it to. It needs nothing else: no Node packages, no API keys, no build step.
 
-### Claude Code by hand
+<details>
+<summary>Claude Code plugin</summary>
 
-Copy this folder to `~/.claude/skills/web-app-design` (all projects) or `.claude/skills/web-app-design` (one project).
+```
+/plugin marketplace add James-push/web-app-design
+/plugin install web-app-design@web-app-design
+```
 
-### Claude.ai or the Claude desktop app
+`/plugin update` upgrades it later.
 
-Zip this folder and upload it under Settings → Capabilities → Skills.
+</details>
 
-### ChatGPT
+<details>
+<summary>Codex plugin</summary>
 
-Create a Custom GPT or a Project, upload the files, and paste `SKILL.md` into its instructions.
+```bash
+codex plugin marketplace add James-push/web-app-design
+codex plugin add web-app-design@web-app-design
+```
 
-### Any other tool
+Start a new Codex session afterwards so the skill is loaded.
 
-Put the folder in your repo and tell the assistant to read `web-app-design/SKILL.md` first (for example from
-`AGENTS.md` or your editor's rules file).
+</details>
+
+<details>
+<summary>Claude.ai, Claude desktop and ChatGPT</summary>
+
+Download the repo as a zip and take the `skills/web-app-design` folder.
+
+- **Claude.ai / desktop:** zip that folder and upload it under Settings → Capabilities → Skills.
+- **ChatGPT:** create a Custom GPT or a Project, upload the folder's files and paste `SKILL.md` into its instructions.
+
+</details>
+
+<details>
+<summary>From a clone, linked instead of copied</summary>
+
+Link `skills/web-app-design` into your agent's skills folder so a `git pull` updates it in place:
+
+```bash
+git clone https://github.com/James-push/web-app-design
+ln -s "$PWD/web-app-design/skills/web-app-design" ~/.claude/skills/web-app-design
+```
+
+On Windows use a junction: `New-Item -ItemType Junction -Path $HOME\.claude\skills\web-app-design -Target <clone>\skills\web-app-design`.
+
+</details>
 
 ## Modes
 
-Type a mode after the skill name, for example `/web-app-design audit src/pages/users`:
+Type a mode after the skill name, then what to look at:
 
-| Mode | Does |
+```
+/web-app-design audit src/pages/users
+/web-app-design suggest settings page
+/web-app-design add table
+```
+
+| Mode | What it does |
 | --- | --- |
-| `audit` | Checks a screen or app against the system and lists problems with fixes. Changes nothing. |
-| `suggest` | Proposes up to three better ways to build a screen, and recommends one. |
-| `new` | Starts a new app: copies the files, sets your brand, builds the layout and screens. |
-| `restyle` | Moves an existing app onto the system, one component type at a time. |
-| `add <component>` | Adds one component, such as `table`, `drawer` or `settings`. |
-| `fix` | Runs the audit and applies the fixes. |
+| `audit` | Checks a screen or app in light, dark and at phone width. Lists problems worst first with the fix for each, scores each area, names the top three fixes. Changes nothing. |
+| `suggest` | Works out what the screen is for and proposes up to three better ways to build it, then recommends one. |
+| `new` | Starts a new app: asks for name, accent, logo, sign-in and main screens, then builds the layout and screens. |
+| `restyle` | Audits first, then moves an existing app onto the system one kind of component at a time, keeping its stack and data. |
+| `add <component>` | Adds one component wired to real data, with its empty, loading and error states. |
+| `fix` | Runs the audit and applies the fixes, smallest safe change first. |
+
+No mode: the agent follows your request using the system.
+
+## What's inside
+
+| Path | What it is |
+| --- | --- |
+| `skills/web-app-design/SKILL.md` | Instructions for the agent: the rules, the modes, how to start or restyle an app |
+| `tokens.css` | Every colour, size, radius, shadow, material and easing; light, dark and Custom |
+| `components.css` | Layout, buttons, fields, toggles, segmented controls, cards, tables, drawer, menus, dialogs, search, banner, states, sign-in |
+| `motion.js` | Springs, flick projection, sheet detents, theme switch, readable-text helper, land and shake |
+| `addons/board.css` | Optional: a visual board with drag-and-drop, for apps that need one |
+| `gallery.html` | Every token and component live, with Light/Dark and Default/Custom switches |
+| `references/` | Foundations, components, patterns, motion, brand and accessibility |
+| `assets/` | Icons (Ionicons, MIT) and a placeholder logo and photo to replace with your own |
 
 ## Use it without an AI
 
 1. Copy `tokens.css`, `components.css`, `motion.js` and `assets/icons.js` into your project.
 2. Set your accent colour, logo and sign-in photo (`references/brand.md`).
 3. Open `gallery.html` through any static server (`node serve.mjs` works) and copy the markup you need.
+   Add `?theme=dark` or `?only=controls` to the URL to see one theme or one section.
 
-`addons/board.css` is optional: only for apps with a visual board and drag-and-drop.
+## Common questions
 
-## What's inside
+**Does it work with React, Vue, Svelte or plain HTML?**  
+Yes. It is plain CSS classes and a small script, so it works in any stack. The agent keeps your framework when it restyles.
 
-| Path | |
-| --- | --- |
-| `SKILL.md` | Instructions for AI assistants |
-| `tokens.css` · `components.css` · `motion.js` | The system |
-| `addons/board.css` | Optional board and drag-and-drop |
-| `gallery.html` | Live page of every token and component |
-| `references/` | Foundations, components, patterns, motion, brand, accessibility |
-| `assets/` | Icons (Ionicons, MIT) and placeholder logo and photo |
+**Can I use my own brand?**  
+Yes. Change the accent in `tokens.css`, put your logo (in colour and in white) and your sign-in photo in place. Everything else follows.
+
+**Does it support dark mode and accessibility?**  
+Every component has a dark version, visible focus, keyboard support, and respects reduced motion, reduced transparency and higher contrast.
+
+**Is the board required?**  
+No. `addons/board.css` is only for apps with a visual board where things are dragged into places.
+
+## License
+
+[MIT License](LICENSE) · Copyright (c) 2026 James-push

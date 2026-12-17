@@ -8,7 +8,9 @@
 <script>
   // pre-paint: apply the saved appearance and theme before anything draws, so there is no flash
   (() => {
-    const r = document.documentElement, p = localStorage.getItem('app.theme') || 'system';
+    // ?theme=dark|light and ?only=<section id> let a link or a screenshot tool show one view
+    const q = new URLSearchParams(location.search), r = document.documentElement, p = q.get('theme') || localStorage.getItem('app.theme') || 'system';
+    if (q.get('only')) document.write('<style>.g-sec:not(#' + q.get('only').replace(/[^\w-]/g, '') + '){display:none}.g-bar{display:none!important}</style>');
     r.dataset.theme = p === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : p;
     if (localStorage.getItem('app.look') === 'custom') {
       r.dataset.look = 'custom';
@@ -137,16 +139,16 @@
           </div>
           <div class="card"><div class="card-head"><h3>Project A</h3><span>6 open</span></div>
             <table class="table"><thead><tr><th>Name</th><th class="r">Done</th><th class="r">Open</th></tr></thead>
-            <tbody><tr><th>Morning</th><td class="r">24</td><td class="r">8</td></tr><tr><th>Evening</th><td class="r">26</td><td class="r">6</td></tr></tbody></table></div>
+            <tbody><tr><th>This week</th><td class="r">24</td><td class="r">8</td></tr><tr><th>Last week</th><td class="r">26</td><td class="r">6</td></tr></tbody></table></div>
         </div>
       </div>
       <aside class="drawer" aria-label="Details">
         <div class="grabber"></div>
         <div class="drawer-body">
-          <div class="drawer-head"><div><h2>Alex Rivera</h2><p>Project A · Morning</p></div><button class="icon-btn" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+          <div class="drawer-head"><div><h2>Alex Rivera</h2><p>Designer · Design team</p></div><button class="icon-btn" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
           <div class="card">
             <div class="who"><span class="avatar large" style="--c:#5e5ce6">AR</span><div><h3>Alex Rivera</h3><p>Designer · Project A</p></div></div>
-            <div class="kv-list"><div class="kv"><span>Team</span><span>Design</span></div><div class="kv"><span>Shift</span><span>Morning</span></div><div class="kv"><span>Since</span><span>3 Mar</span></div></div>
+            <div class="kv-list"><div class="kv"><span>Team</span><span>Design</span></div><div class="kv"><span>Status</span><span>Active</span></div><div class="kv"><span>Since</span><span>3 Mar</span></div></div>
             <div class="card-actions" style="padding-top:12px"><button class="btn primary">Move…</button><button class="btn">Edit</button></div>
           </div>
           <div class="card"><button class="row-danger">Remove from project</button></div>
@@ -180,12 +182,12 @@
     <div class="card card-pad">
       <div class="set-row"><span>Show weekends</span><input type="checkbox" class="toggle" checked aria-label="Show weekends"></div>
       <div class="set-row"><span>View</span><div class="segmented" id="seg"><span class="thumb"></span><button data-value="map" aria-pressed="true">Map</button><button data-value="list">List</button><button data-value="grid">Grid</button></div></div>
-      <div class="set-row"><span>Shift</span><select class="select"><option>Morning</option><option>Evening</option></select></div>
+      <div class="set-row"><span>Status</span><select class="select"><option>Active</option><option>Archived</option></select></div>
       <div class="set-row"><span>Sort</span><div class="segmented mini" id="seg-mini"><button aria-pressed="true">Name</button><button>Newest</button></div></div>
     </div>
     <fieldset class="choices card card-pad">
       <label class="choice"><input type="radio" name="role" checked><span><b>Viewer</b><small>Can see everything, changes nothing.</small></span></label>
-      <label class="choice"><input type="radio" name="role"><span><b>Admin</b><small>Can move people and edit rooms.</small></span></label>
+      <label class="choice"><input type="radio" name="role"><span><b>Admin</b><small>Can add people and edit projects.</small></span></label>
       <label class="choice"><input type="radio" name="role" disabled><span><b>Owner</b><small>Only one per workspace.</small></span></label>
     </fieldset>
   </div>
@@ -239,7 +241,7 @@
   <p>Only what truly floats gets a shadow. A dialog is only for what can't be undone; everything else gets an Undo banner.</p>
   <div class="g-grid g-float">
     <div class="menu"><div class="menu-label">Alex Rivera</div><button class="menu-item"><span>Move to…<small>Another project</small></span></button><button class="menu-item"><span>Edit details</span></button><hr><button class="menu-item danger"><span>Remove</span></button></div>
-    <div class="hover-card"><div class="who" style="padding:0"><span class="avatar" style="--c:#5e5ce6">AR</span><div><h3 style="font-size:14px">Alex Rivera</h3><p style="font-size:12px">Designer</p></div></div><dl><dt>Project</dt><dd>Project A</dd><dt>Shift</dt><dd>Morning</dd><dt>Since</dt><dd>3 Mar</dd></dl></div>
+    <div class="hover-card"><div class="who" style="padding:0"><span class="avatar" style="--c:#5e5ce6">AR</span><div><h3 style="font-size:14px">Alex Rivera</h3><p style="font-size:12px">Designer</p></div></div><dl><dt>Project</dt><dd>Project A</dd><dt>Status</dt><dd>Active</dd><dt>Since</dt><dd>3 Mar</dd></dl></div>
     <div>
       <div class="spotlight-panel"><div class="spotlight-field"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><input value="ale" aria-label="Search"></div>
         <ul class="results"><li><button class="result" aria-selected="true"><span class="avatar" style="--c:#5e5ce6">AR</span>Alex Rivera<span class="meta">Project A</span></button></li><li><button class="result"><span class="avatar" style="--c:#8e8e93">AL</span>Alexis Lin<span class="meta">Project B</span></button></li></ul></div>
