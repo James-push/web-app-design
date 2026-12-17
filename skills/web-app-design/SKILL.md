@@ -1,6 +1,6 @@
 ---
 name: web-app-design
-description: A ready design system for web systems people work in — admin panels, dashboards, internal tools, CRMs, list-and-edit screens, settings, sign-in. Apple-style shell (sidebar · stage · drawer), light and dark, a user Custom theme, tokens, components, springs and a live gallery. Use when starting a new web system or restyling an existing one, when adding a screen or component to one, or when the user asks for "our design system", "the house style", the component gallery, or for a screen to match it. Modes: review (whole app), audit, suggest, new, restyle, add <component>, fix.
+description: A ready design system for web systems people work in — admin panels, dashboards, internal tools, CRMs, list-and-edit screens, settings, sign-in. Apple-style shell (sidebar · stage · drawer), light and dark, a user Custom theme, tokens, components, springs and a live gallery. Use when starting a new web system or restyling an existing one, when adding a screen or component to one, or when the user asks for "our design system", "the house style", the component gallery, or for a screen to match it. Modes: review (whole app), palette, audit, suggest, new, restyle, add <component>, fix.
 ---
 
 # web-app-design
@@ -18,15 +18,29 @@ gallery. Everything here came out of a shipped internal app and was renamed to g
 | `motion.js` | `window.Motion`: spring `Value`, spring presets, flick projection, rubber-band, pointer speed tracker, sheet detents, segmented thumb, theme switch, `inkOn`, `land`, `shake`. |
 | `gallery.html` | Every token and component live, with Light/Dark/System and Default/Custom switches. Open it through any static server (or `node serve.mjs` → http://localhost:5180/gallery.html). Copy markup from it. |
 | `assets/` | Placeholder `logo.svg`, `logo-white.svg`, `photo.svg` to replace with the brand's own. Icons come from a library (below). |
+| `scripts/icons.mjs` | Real icons: search and download from 200+ open icon sets (Lucide, Phosphor, Tabler, Material, brand logos) with licences. |
 | `scripts/check.mjs` | The checker: `node scripts/check.mjs <files or folder>` lists FAIL/WARN by checklist code with `file:line`. Node 18+, no packages. |
-| `references/` | `placement.md` (where every kind of thing goes), `checklist.md` (when a screen is done), `foundations.md`, `components.md`, `patterns.md`, `motion.md`, `brand.md`, `accessibility.md`. Read the one you need. |
+| `references/` | `placement.md` (where every kind of thing goes), `palettes.md` (tested accents with contrast), `checklist.md` (when a screen is done), `foundations.md`, `components.md`, `patterns.md`, `motion.md`, `brand.md`, `accessibility.md`. Read the one you need. |
 
 ## Icons
 
-Use a maintained icon library, never hand-drawn SVGs. Default: **Lucide** (`lucide`, `lucide-react`, `lucide-vue-next`,
-`lucide-svelte`, or the UMD script for plain HTML; ISC licence). If the project already uses Phosphor, Tabler or
-Heroicons, keep that one. One library per app, outline style, 16–20px, `stroke-width` 1.75, colour from
-`currentColor`. Icon-only buttons always carry `aria-label`.
+Use real icons from the open libraries, never hand-drawn SVGs. `scripts/icons.mjs` searches them all through the
+Iconify API (275k+ icons from 200+ sets) and saves plain SVGs into the project with their licences:
+
+```
+node <skill>/scripts/icons.mjs search users --set lucide        # find names
+node <skill>/scripts/icons.mjs get lucide:users lucide:settings --out assets/icons
+node <skill>/scripts/icons.mjs sets phosphor                    # see sets and licences
+```
+
+- **Default set: Lucide.** If the project already uses Phosphor (`ph`), Tabler, Heroicons, Material Symbols or
+  Fluent, keep that one. One set per app, outline style, 16–20px, `currentColor`.
+- **Brand logos** (GitHub, Google, Slack …): `simple-icons:<brand>`, and follow that brand's logo rules.
+- If the project installs icons as a package (`lucide-react`, `@phosphor-icons/react` …), use the package instead.
+- Keep `CREDITS.json` (written by the script) and give credit where the licence asks (CC BY sets).
+- **Flaticon and other paid or attribution-only sites:** only if the user has a licence and gives the files; do
+  not scrape them. Put the required credit in the footer or About page.
+- No network: use the installed package, or tell the user which icons are still needed.
 
 ## Phone layout
 
@@ -68,6 +82,14 @@ For a full design review of an app, not one screen. Edits nothing.
 7. **Report** as: summary (3 lines and an overall score out of 10) → scores per area (tokens, placement,
    components, states, themes, phone, accessibility, words) → per-screen findings with checklist codes → the
    cross-screen inconsistencies → the suggestions in order. Offer `fix` or `restyle` as the next step.
+
+### palette — suggest colours
+1. Read what the app is for, its audience and any brand colour (logo, site, existing CSS).
+2. Offer three palettes from `references/palettes.md` (or derived from the brand colour), each with: name, why it
+   fits, light and dark `--tint`, and the measured contrast (white on accent; accent on `#1c1c1e`). Reject any that
+   fails. Recommend one.
+3. On the user's pick, write the four tint tokens for light and dark, check the gallery or the app in both
+   themes, and run the checker. Never introduce gradients or a second accent.
 
 ### audit — find problems, change nothing
 1. Read the target's markup and styles; open it in a browser if one is available, in light and dark and at 375px.
@@ -114,7 +136,7 @@ left and why.
 ## Start a new web system
 
 1. Copy `tokens.css`, `components.css` and `motion.js` into the project and add the icon library (`addons/` only if needed).
-2. Fill the brand slots (`references/brand.md`): the accent (`--tint`, light and dark values), the logo in colour
+2. Fill the brand slots (`references/brand.md`): the accent (from the brand or `references/palettes.md` (`--tint`, light and dark values), the logo in colour
    and in white, the sign-in photo, the one-line promise.
 3. Add the pre-paint script from `gallery.html`'s `<head>` so the saved theme applies before first paint.
 4. Build the shell from `patterns.md` (sidebar · stage · drawer), then each screen from the gallery markup.
@@ -128,6 +150,7 @@ migrate frameworks to adopt this; the CSS is plain and works with any.
 
 ## The rules, short
 
+- **Flat colour.** No gradients anywhere: surfaces, buttons, text, overlays.
 - **One tint.** It marks what you can act on. Status colours (red, green, orange) only for status.
 - **Tone, not lines.** Surfaces step by background tone; hairlines (`.5px var(--separator)`) only between list rows.
 - **16px rhythm.** Card insets, table cell sides, drawer padding: `--gap`. Cards 12px apart.

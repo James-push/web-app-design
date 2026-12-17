@@ -4,7 +4,7 @@ Only these change per company. Everything else stays.
 
 ## Accent
 Set `--tint`, `--tint-soft`, `--tint-strong` in `tokens.css`, with a slightly brighter dark value (as #0071e3 →
-#0a84ff). Check white text on it passes 4.5:1. Set the `--c-tint` default to the same value.
+#0a84ff). Check white text on it passes 4.5:1. Ready-made, measured options: `palettes.md`. Set the `--c-tint` default to the same value.
 
 ## Logo
 Two files: the colour logo for light, a white one for dark. Use `.sidebar-logo` with `.logo-light` and

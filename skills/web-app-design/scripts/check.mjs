@@ -42,6 +42,7 @@ for (const f of files) {
     if (/outline\s*:\s*(none|0)\b/.test(code) && !/focus-visible|box-shadow/.test(code)) add('FAIL', 'A1', f, n, 'outline removed: keep a visible focus style (:focus-visible)');
     // Motion: animating layout properties
     if (/transition\s*:[^;]*\b(width|height|top|left|right|bottom|margin|padding)\b/.test(code)) add('WARN', 'S4', f, n, 'animates a layout property: animate transform/opacity instead');
+    if (/(linear|radial|conic)-gradient\(/.test(code)) add('WARN', 'T6', f, n, 'gradient: use a flat colour or a token (gradients are off-system)');
     if (/!important/.test(code) && isStyle) add('WARN', 'T1', f, n, '!important: fix the selector instead');
     // C5 / W: browser dialogs and weak copy
     if (/\b(window\.)?(alert|confirm|prompt)\s*\(/.test(code) && !isStyle) add('FAIL', 'C5', f, n, 'browser alert/confirm: use .dialog for irreversible actions, the Undo banner otherwise');

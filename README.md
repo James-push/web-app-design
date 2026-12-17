@@ -8,7 +8,7 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-24292f?style=flat" alt="MIT License" /></a>
   &nbsp;
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.2.0-0071e3?style=flat" alt="Version 1.2.0" /></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.3.0-0071e3?style=flat" alt="Version 1.3.0" /></a>
   &nbsp;
   <img src="https://img.shields.io/badge/agents-Claude%20%C2%B7%20Codex%20%C2%B7%20Cursor-24292f?style=flat" alt="Works with Claude, Codex and Cursor" />
   &nbsp;
@@ -115,6 +115,7 @@ Type a mode after the skill name, then what to look at:
 | Mode | What it does |
 | --- | --- |
 | `review` | Reviews the whole app: maps every screen, runs the checker on everything, audits each screen, finds what's inconsistent across screens, scores each area, and suggests the five changes with the biggest effect, in order. Changes nothing. |
+| `palette` | Suggests three colour palettes that fit the app, with measured contrast, and applies the one you pick. |
 | `audit` | Checks a screen or app in light, dark and at phone width. Lists problems worst first with the fix for each, scores each area, names the top three fixes. Changes nothing. |
 | `suggest` | Works out what the screen is for and proposes up to three better ways to build it, then recommends one. |
 | `new` | Starts a new app: asks for name, accent, logo, sign-in and main screens, then builds the layout and screens. |
@@ -127,7 +128,7 @@ Type a mode after the skill name, then what to look at:
 Every mode ends with the same finish gate, so screens come out consistent whoever builds them:
 
 1. **Placement** — every kind of thing goes in one place ([`placement.md`](skills/web-app-design/references/placement.md)): logo and account in the sidebar, title left and actions right, one primary per area, destructive actions apart, the selected item in the drawer.
-2. **Checker** — `node skills/web-app-design/scripts/check.mjs src/` reads your files and lists FAIL and WARN with `file:line`: raw colours, off-scale font sizes, removed focus outlines, icon buttons without names, images without alt, browser alerts, vague button labels, placeholder text, missing empty states, animations without reduced motion. No packages; exits 1 on FAIL so it can run in CI.
+2. **Checker** — `node skills/web-app-design/scripts/check.mjs src/` reads your files and lists FAIL and WARN with `file:line`: raw colours, gradients, off-scale font sizes, removed focus outlines, icon buttons without names, images without alt, browser alerts, vague button labels, placeholder text, missing empty states, animations without reduced motion. No packages; exits 1 on FAIL so it can run in CI.
 3. **Checklist** — 31 checks in six groups ([`checklist.md`](skills/web-app-design/references/checklist.md)): tokens, placement, components, themes and sizes, accessibility, words. The agent checks the screen in light, dark, Custom, 375px and 1440px and reports what it could not see.
 
 ```
@@ -146,11 +147,12 @@ No mode: the agent follows your request using the system.
 | `skills/web-app-design/SKILL.md` | Instructions for the agent: the rules, the modes, how to start or restyle an app |
 | `tokens.css` | Every colour, size, radius, shadow, material and easing; light, dark and Custom |
 | `components.css` | Layout, buttons, fields, toggles, segmented controls, cards, tables, drawer, menus, dialogs, search, banner, states, sign-in |
+| `scripts/icons.mjs` | Real icons: search and save SVGs from 200+ open sets, licences recorded |
 | `scripts/check.mjs` | The checker: FAIL/WARN by checklist code, `file:line`, no packages |
 | `motion.js` | Springs, flick projection, sheet detents, theme switch, readable-text helper, land and shake |
 | `addons/board.css` | Optional: a visual board with drag-and-drop, for apps that need one |
 | `gallery.html` | Every token and component live, with Light/Dark and Default/Custom switches |
-| `references/` | Placement, done checklist, foundations, components, patterns, motion, brand and accessibility |
+| `references/` | Placement, palettes, done checklist, foundations, components, patterns, motion, brand and accessibility |
 | `assets/` | A placeholder logo and photo to replace with your own |
 
 ## Use it without an AI
@@ -169,7 +171,10 @@ Yes. It is plain CSS classes and a small script, so it works in any stack. The a
 Yes. Change the accent in `tokens.css`, put your logo (in colour and in white) and your sign-in photo in place. Everything else follows.
 
 **Which icons does it use?**  
-[Lucide](https://lucide.dev) by default, from npm or its script. If your app already uses Phosphor, Tabler or Heroicons, the agent keeps that set.
+Real icons from the open libraries. `scripts/icons.mjs` searches 200+ sets through [Iconify](https://iconify.design) (Lucide, Phosphor, Tabler, Heroicons, Material Symbols, Fluent, brand logos from Simple Icons) and saves SVGs into your project with their licences. Lucide is the default; an app that already uses another set keeps it. Paid sites like Flaticon are used only with your licence and files.
+
+**Which colours?**  
+One flat accent, no gradients. [`palettes.md`](skills/web-app-design/references/palettes.md) has nine tested accents (Blue, Indigo, Violet, Ocean, Teal, Green, Coral, Crimson, Graphite) with light and dark values and measured contrast; `/web-app-design palette` picks three for your app.
 
 **Does it support dark mode and accessibility?**  
 Every component has a dark version, visible focus, keyboard support, and respects reduced motion, reduced transparency and higher contrast.

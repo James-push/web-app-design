@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0 — 2026-12-17
+
+- `scripts/icons.mjs`: search and save real icons from 200+ open sets via Iconify, with licences in `CREDITS.json`.
+- No gradients: removed from the toolbar edge, skeletons, sign-in wash, sheet actions, theme tiles and the colour picker; checker warns on any gradient (T6).
+- `references/palettes.md`: nine tested accents with light/dark values and measured contrast; new `palette` mode.
+
 ## 1.2.0 — 2026-12-17
 
 - New `review` mode: audits and suggests for the whole app, with cross-screen consistency and scores per area.

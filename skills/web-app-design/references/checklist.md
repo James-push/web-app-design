@@ -10,6 +10,7 @@ In `audit` mode, report each failed line with its number (C3, P5 …).
 - T3 Surfaces separated by tone; hairlines only between list rows.
 - T4 Spacing on the 16px rhythm (`--gap`), cards 12px apart.
 - T5 Type from the scale (11 · 12 · 13 · 15 · 17 · 20 · 28 · 48); numbers that line up use tabular figures.
+- T6 No gradients: flat colours only, on surfaces, buttons, text and overlays.
 
 ## Placement (P) — see placement.md
 - P1 Logo top of sidebar, account at its foot, nothing else in those spots.
