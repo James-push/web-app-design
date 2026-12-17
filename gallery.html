@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f5f7">
+<title>Component gallery · web-app-design</title>
+<script>
+  // pre-paint: apply the saved appearance and theme before anything draws, so there is no flash
+  (() => {
+    const r = document.documentElement, p = localStorage.getItem('app.theme') || 'system';
+    r.dataset.theme = p === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : p;
+    if (localStorage.getItem('app.look') === 'custom') {
+      r.dataset.look = 'custom';
+      const c = JSON.parse(localStorage.getItem('app.custom') || '{}');
+      for (const [k, v] of Object.entries(c)) r.style.setProperty('--c-' + k, v);
+    }
+  })();
+</script>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="addons/board.css"> <!-- optional add-on: only the board section uses it -->
+<script src="assets/icons.js"></script>
+<script src="motion.js"></script>
+<style>
+  /* gallery layout only: not part of the system */
+  html, body { height: auto; }
+  .g-bar { position: sticky; top: 0; z-index: 25; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 24px; background: var(--material); backdrop-filter: blur(24px) saturate(180%); border-bottom: .5px solid var(--separator); }
+  .g-bar b { font-size: var(--fs-title); letter-spacing: -0.02em; margin-right: auto; }
+  .g-main { max-width: 1120px; margin: 0 auto; padding: 32px 24px 120px; }
+  .g-sec { margin: 0 0 56px; }
+  .g-sec > h2 { margin: 0 0 4px; font-size: 22px; font-weight: 700; letter-spacing: -0.022em; }
+  .g-sec > p { margin: 0 0 18px; color: var(--secondary); max-width: 640px; }
+  .g-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .g-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; align-items: start; }
+  .g-cap { display: block; margin: 0 0 8px; color: var(--secondary); font-size: var(--fs-small); font-weight: 500; }
+  .g-sw { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+  .g-sw div { overflow: hidden; border-radius: 10px; background: var(--surface); box-shadow: var(--shadow-card); }
+  .g-sw i { display: block; height: 52px; background: var(--v); box-shadow: inset 0 -.5px 0 var(--separator); }
+  .g-sw span { display: block; padding: 8px 10px; font-size: var(--fs-small); }
+  .g-sw small { color: var(--secondary); }
+  .g-type > div { display: flex; align-items: baseline; gap: 16px; padding: 8px 0; border-bottom: .5px solid var(--separator); }
+  .g-type small { width: 90px; flex: none; color: var(--secondary); }
+  .g-frame { position: relative; height: 540px; overflow: hidden; border-radius: 14px; box-shadow: 0 0 0 .5px var(--separator), var(--shadow-float); }
+  .g-frame .app { height: 100%; }
+  .g-frame .drawer { transform: none; }
+  .g-stage { position: relative; height: 300px; overflow: hidden; border-radius: 14px; box-shadow: 0 0 0 .5px var(--separator); }
+  .g-stage .float-pill { position: absolute; right: 12px; bottom: 12px; }
+  .g-stage .edit-bar { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); }
+  .g-signin { position: relative; height: 560px; overflow: hidden; border-radius: 14px; box-shadow: 0 0 0 .5px var(--separator); }
+  .g-signin .signin, .g-signin .signin-photo { position: absolute; }
+  .g-float { position: relative; min-height: 230px; }
+  .g-float .menu { position: relative; display: block; }
+  .g-float .hover-card { position: relative; opacity: 1; transform: none; }
+  .g-float .banner { position: relative; left: 0; bottom: 0; transform: none; display: inline-flex; }
+  .g-float .spotlight-panel { position: relative; left: 0; top: 0; transform: none; width: 100%; }
+  @media (max-width: 820px) {
+    .g-main { padding: 20px 16px 80px; }
+    .g-frame .sidebar { position: absolute; }
+    .g-frame .drawer { display: none; }
+    .g-signin { height: 720px; }
+  }
+</style>
+</head>
+<body>
+<div class="g-bar">
+  <b>Component gallery</b>
+  <div class="segmented mini" id="sw-theme" role="group" aria-label="Appearance">
+    <button data-value="light">Light</button><button data-value="dark">Dark</button><button data-value="system">System</button>
+  </div>
+  <div class="segmented mini" id="sw-look" role="group" aria-label="Theme">
+    <button data-value="default">Default</button><button data-value="custom">Custom</button>
+  </div>
+</div>
+
+<main class="g-main">
+
+<section class="g-sec" id="colour">
+  <h2>Colour roles</h2>
+  <p>Surfaces step by tone, not by lines. Text is full ink; grey is for notes. One tint marks what you can act on.</p>
+  <div class="g-sw" id="swatches"></div>
+</section>
+
+<section class="g-sec" id="type">
+  <h2>Type</h2>
+  <p>The platform's own font. Hierarchy from size and weight together; large text tightens.</p>
+  <div class="card card-pad g-type">
+    <div><small>Hero 48</small><b style="font-size:48px;letter-spacing:-.03em;line-height:1.05;color:var(--tint)">128</b></div>
+    <div><small>Page 28</small><b style="font-size:28px;letter-spacing:-.025em">Projects</b></div>
+    <div><small>Drawer 20</small><b style="font-size:20px;letter-spacing:-.022em">Alex Rivera</b></div>
+    <div><small>Title 17</small><b style="font-size:17px;letter-spacing:-.02em">Project A</b></div>
+    <div><small>Strong 15</small><b style="font-size:15px;font-weight:600">Sign in to continue</b></div>
+    <div><small>Body 13</small><span>Alex Rivera joined the Design team.</span></div>
+    <div><small>Small 12</small><span style="font-size:12px;color:var(--secondary)">Updated 2 minutes ago</span></div>
+    <div><small>Caption 11</small><span style="font-size:11px;font-weight:600;color:var(--tertiary)">Workspaces</span></div>
+  </div>
+</section>
+
+<section class="g-sec" id="shell">
+  <h2>App shell</h2>
+  <p>Sidebar · stage · drawer. The toolbar is translucent and content scrolls under it. The drawer is a parallel panel, so there is no scrim. On a phone the sidebar slides over and the drawer becomes a bottom sheet.</p>
+  <div class="g-frame">
+    <div class="app has-drawer" id="demo-app">
+      <aside class="sidebar" id="demo-side">
+        <div class="sidebar-logo"><img class="logo-light" src="assets/logo.svg" alt="Your logo"><img class="logo-dark" src="assets/logo-white.svg" alt="Your logo"></div>
+        <nav class="nav">
+          <button class="nav-item" aria-current="true" data-ico="dashboard">Dashboard</button>
+          <button class="nav-item" data-ico="people">People <span class="count">48</span></button>
+          <button class="nav-item" data-ico="folders">Projects <span class="count">12</span></button>
+          <button class="nav-item" data-ico="history">Activity</button>
+        </nav>
+        <div class="nav-label">Teams</div>
+        <nav class="nav">
+          <button class="nav-item" data-ico="people">Design <span class="count">6</span></button>
+          <button class="nav-item" data-ico="people">Engineering <span class="count">9</span></button>
+        </nav>
+        <div class="account-wrap">
+          <button class="account" aria-expanded="false" id="acct"><span class="avatar" style="--c:#5e5ce6">AR</span><span><b>Alex Rivera</b><small>Admin</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M4 10l4-4 4 4"/></svg></button>
+          <div class="menu" id="acct-menu" hidden>
+            <div class="menu-label">Signed in as</div>
+            <button class="menu-item" data-ico="settings"><span>Settings</span></button>
+            <hr>
+            <button class="menu-item" data-ico="signout" id="open-dialog"><span>Sign out</span></button>
+          </div>
+        </div>
+      </aside>
+      <div class="stage">
+        <header class="toolbar">
+          <button class="icon-btn" id="toggle-side" aria-label="Show or hide the sidebar"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M9 5v14"/></svg></button>
+          <div class="toolbar-title"><h1>Dashboard</h1><span>Updated 2 minutes ago</span></div>
+          <button class="search-btn" id="open-spot"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><span>Search</span><kbd>Ctrl K</kbd></button>
+        </header>
+        <div class="page">
+          <div class="stat-grid">
+            <div class="stat"><span>Open tasks</span><b>14</b><small>of 64 across 12 projects</small><span class="meter"><span style="width:22%"></span></span></div>
+            <div class="stat"><span>In use</span><b>50</b><small>78% full</small><span class="meter"><span style="width:78%"></span></span></div>
+          </div>
+          <div class="card"><div class="card-head"><h3>Project A</h3><span>6 open</span></div>
+            <table class="table"><thead><tr><th>Name</th><th class="r">Done</th><th class="r">Open</th></tr></thead>
+            <tbody><tr><th>Morning</th><td class="r">24</td><td class="r">8</td></tr><tr><th>Evening</th><td class="r">26</td><td class="r">6</td></tr></tbody></table></div>
+        </div>
+      </div>
+      <aside class="drawer" aria-label="Details">
+        <div class="grabber"></div>
+        <div class="drawer-body">
+          <div class="drawer-head"><div><h2>Alex Rivera</h2><p>Project A · Morning</p></div><button class="icon-btn" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+          <div class="card">
+            <div class="who"><span class="avatar large" style="--c:#5e5ce6">AR</span><div><h3>Alex Rivera</h3><p>Designer · Project A</p></div></div>
+            <div class="kv-list"><div class="kv"><span>Team</span><span>Design</span></div><div class="kv"><span>Shift</span><span>Morning</span></div><div class="kv"><span>Since</span><span>3 Mar</span></div></div>
+            <div class="card-actions" style="padding-top:12px"><button class="btn primary">Move…</button><button class="btn">Edit</button></div>
+          </div>
+          <div class="card"><button class="row-danger">Remove from project</button></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="g-sec" id="controls">
+  <h2>Controls</h2>
+  <p>Every control answers the press, not the release: it scales down a little the moment it is held.</p>
+  <span class="g-cap">Buttons</span>
+  <div class="g-row">
+    <button class="btn primary">Save</button><button class="btn">Cancel</button><button class="btn danger">Delete</button>
+    <button class="btn primary danger">Delete for good</button><button class="btn small">Small</button><button class="btn" disabled>Disabled</button>
+    <button class="icon-btn" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button>
+    <button class="link-chip">Project A</button>
+  </div>
+  <div class="g-row" style="max-width:360px"><button class="sso-btn"><svg viewBox="0 0 21 21"><rect width="10" height="10" fill="#f25022"/><rect x="11" width="10" height="10" fill="#7fba00"/><rect y="11" width="10" height="10" fill="#00a4ef"/><rect x="11" y="11" width="10" height="10" fill="#ffb900"/></svg>Sign in with Microsoft</button></div>
+  <div class="g-grid">
+    <div class="card">
+      <div class="form-grid">
+        <label class="full">Name<input class="field" value="Alex Rivera"></label>
+        <label>Project<select class="field"><option>Project A</option><option>Project B</option></select></label>
+        <label>Email<input class="field" aria-invalid="true" value="alex@"></label>
+        <p class="field-note full">Use a work email, like name@company.com.</p>
+        <div class="form-actions"><button class="btn">Cancel</button><button class="btn primary">Save</button></div>
+      </div>
+    </div>
+    <div class="card card-pad">
+      <div class="set-row"><span>Show weekends</span><input type="checkbox" class="toggle" checked aria-label="Show weekends"></div>
+      <div class="set-row"><span>View</span><div class="segmented" id="seg"><span class="thumb"></span><button data-value="map" aria-pressed="true">Map</button><button data-value="list">List</button><button data-value="grid">Grid</button></div></div>
+      <div class="set-row"><span>Shift</span><select class="select"><option>Morning</option><option>Evening</option></select></div>
+      <div class="set-row"><span>Sort</span><div class="segmented mini" id="seg-mini"><button aria-pressed="true">Name</button><button>Newest</button></div></div>
+    </div>
+    <fieldset class="choices card card-pad">
+      <label class="choice"><input type="radio" name="role" checked><span><b>Viewer</b><small>Can see everything, changes nothing.</small></span></label>
+      <label class="choice"><input type="radio" name="role"><span><b>Admin</b><small>Can move people and edit rooms.</small></span></label>
+      <label class="choice"><input type="radio" name="role" disabled><span><b>Owner</b><small>Only one per workspace.</small></span></label>
+    </fieldset>
+  </div>
+  <span class="g-cap">Chips</span>
+  <div class="g-row">
+    <span class="chip">Draft</span><span class="chip tint">Moved</span><span class="chip ok">Added</span><span class="chip warn">No email</span><span class="chip bad">Removed</span><span class="chip strong">Owner</span>
+    <span class="count-badge">61</span>
+  </div>
+  <div class="choice-chips" id="cchips"><button aria-pressed="true">Design<small>6 people</small></button><button>Engineering<small>9 people</small></button><button disabled>Finance<small>team is full</small></button></div>
+</section>
+
+<section class="g-sec" id="settings">
+  <h2>Settings</h2>
+  <p>Pick a look by seeing it. Custom colours are kept on this device; text on any colour stays readable.</p>
+  <div class="card card-pad" style="max-width:640px">
+    <h3 style="margin:0 0 14px;font-size:15px">Appearance</h3>
+    <div class="tiles" role="radiogroup" aria-label="Appearance" id="tiles">
+      <button class="tile" role="radio" data-value="light"><span class="tile-art light"><i></i><i></i><i></i></span><span class="tile-label">Light</span></button>
+      <button class="tile" role="radio" data-value="dark"><span class="tile-art dark"><i></i><i></i><i></i></span><span class="tile-label">Dark</span></button>
+      <button class="tile" role="radio" data-value="system"><span class="tile-art system"><i></i><i></i><i></i></span><span class="tile-label">System</span></button>
+    </div>
+    <div id="custom-rows" style="margin-top:16px"></div>
+  </div>
+</section>
+
+<section class="g-sec" id="data">
+  <h2>Data</h2>
+  <p>Numbers line up (tabular figures). Rows divide with hairlines; columns step out as space runs short. The activity log is one plain sentence per change.</p>
+  <div class="card">
+    <div class="table-wrap"><table class="table clickable">
+      <thead><tr><th>Name</th><th class="opt-2">Project</th><th class="opt-1">Email</th><th>Team</th><th></th></tr></thead>
+      <tbody>
+        <tr><th><span class="with-avatar"><span class="avatar" style="--c:#5e5ce6">AR</span><span>Alex Rivera<small>Designer</small></span></span></th><td class="opt-2">Project A</td><td class="opt-1 truncate">alex.rivera@example.com</td><td><button class="link-chip">Project A</button></td><td class="chev">›</td></tr>
+        <tr class="is-selected"><th><span class="with-avatar"><span class="avatar" style="--c:#ff9f0a">SK</span><span>Sam Kim<small>Engineer</small></span></span></th><td class="opt-2">Project B</td><td class="opt-1"><span class="chip warn">No email</span></td><td><button class="link-chip">Project B</button></td><td class="chev">›</td></tr>
+        <tr><th><span class="with-avatar"><span class="avatar" style="--c:#30b158">JL</span><span>Jo Lee<small>Analyst</small></span></span></th><td class="opt-2">Project A</td><td class="opt-1 truncate">jo.lee@example.com</td><td><span style="color:var(--secondary)">Not placed</span></td><td class="chev">›</td></tr>
+      </tbody>
+    </table></div>
+    <div class="pager"><span>1–3 of 48</span><button class="icon-btn" disabled aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="icon-btn" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>
+  </div>
+  <div class="card">
+    <table class="table log"><tbody>
+      <tr><td style="width:1%"><span class="chip tint">Moved</span></td><td>Alex Rivera moved from Project A to Project B<span class="what-more">by Sam Kim</span></td><td class="when">10:42</td></tr>
+      <tr><td><span class="chip ok">Added</span></td><td>Jo Lee joined Project A</td><td class="when">Yesterday</td></tr>
+      <tr><td><span class="chip bad">Removed</span></td><td>Project C was archived</td><td class="when">3 Mar</td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+<section class="g-sec" id="floating">
+  <h2>Menus, dialogs and floating things</h2>
+  <p>Only what truly floats gets a shadow. A dialog is only for what can't be undone; everything else gets an Undo banner.</p>
+  <div class="g-grid g-float">
+    <div class="menu"><div class="menu-label">Alex Rivera</div><button class="menu-item"><span>Move to…<small>Another project</small></span></button><button class="menu-item"><span>Edit details</span></button><hr><button class="menu-item danger"><span>Remove</span></button></div>
+    <div class="hover-card"><div class="who" style="padding:0"><span class="avatar" style="--c:#5e5ce6">AR</span><div><h3 style="font-size:14px">Alex Rivera</h3><p style="font-size:12px">Designer</p></div></div><dl><dt>Project</dt><dd>Project A</dd><dt>Shift</dt><dd>Morning</dd><dt>Since</dt><dd>3 Mar</dd></dl></div>
+    <div>
+      <div class="spotlight-panel"><div class="spotlight-field"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><input value="ale" aria-label="Search"></div>
+        <ul class="results"><li><button class="result" aria-selected="true"><span class="avatar" style="--c:#5e5ce6">AR</span>Alex Rivera<span class="meta">Project A</span></button></li><li><button class="result"><span class="avatar" style="--c:#8e8e93">AL</span>Alexis Lin<span class="meta">Project B</span></button></li></ul></div>
+      <div style="margin-top:16px"><div class="banner"><span>Moved Alex Rivera to Project B</span><button>Undo</button></div></div>
+    </div>
+  </div>
+  <div class="g-row" style="margin-top:12px"><button class="btn" id="open-dialog-2">Open the dialog</button><button class="btn" id="open-spot-2">Open search <kbd>Ctrl K</kbd></button><button class="btn" id="show-banner">Show banner</button></div>
+</section>
+
+<section class="g-sec" id="states">
+  <h2>States</h2>
+  <p>Empty says what to do next. Loading shows the shape of what is coming. An error says no with a shake and a plain sentence.</p>
+  <div class="g-grid">
+    <div class="card"><div class="empty"><h3>No people yet</h3><p>Add someone, or import a spreadsheet to fill this list.</p><div class="empty-actions"><button class="btn primary">Add person</button><button class="btn">Import</button></div></div></div>
+    <div class="card"><div class="empty good"><h3>All caught up</h3><p>There are no tasks waiting for review.</p></div></div>
+    <div class="card"><div class="sk-row"><span class="bone" style="width:30px;height:30px;border-radius:50%"></span><span style="display:grid;gap:6px;flex:1"><span class="bone" style="width:60%;height:10px"></span><span class="bone" style="width:35%;height:8px"></span></span></div><div class="sk-row"><span class="bone" style="width:30px;height:30px;border-radius:50%"></span><span style="display:grid;gap:6px;flex:1"><span class="bone" style="width:50%;height:10px"></span><span class="bone" style="width:30%;height:8px"></span></span></div></div>
+    <div class="card card-pad" id="err-card"><label style="display:grid;gap:6px;font-size:12px;color:var(--secondary);font-weight:500">Code<input class="field" id="err-field" value="12"></label><p class="form-error" id="err-msg"></p><button class="btn primary" id="err-btn">Check</button></div>
+  </div>
+</section>
+
+<section class="g-sec" id="signin">
+  <h2>Sign-in</h2>
+  <p>Your photo across the screen, washed out; your logo on the left; one white card on the right with the sign-in provider's own button.</p>
+  <div class="g-signin">
+    <div class="signin">
+      <div class="signin-photo"><img src="assets/photo.svg" alt=""></div>
+      <div class="signin-brand"><img src="assets/logo.svg" alt="Your logo"><p>Your one-line promise</p></div>
+      <div class="signin-card" id="si-card"><h1>Welcome back</h1><p>Sign in with your work account.</p>
+        <button class="sso-btn" id="si-btn"><svg viewBox="0 0 21 21"><rect width="10" height="10" fill="#f25022"/><rect x="11" width="10" height="10" fill="#7fba00"/><rect y="11" width="10" height="10" fill="#00a4ef"/><rect x="11" y="11" width="10" height="10" fill="#ffb900"/></svg>Sign in with Microsoft</button></div>
+    </div>
+  </div>
+</section>
+<section class="g-sec" id="canvas">
+  <h2>Add-on: board and drag</h2>
+  <p>Optional, from <code>addons/board.css</code>. Only for systems with a visual board. Pick a person up: open places breathe, the one under the pointer dips, and the place bounces when they land. Pinch or the pill to zoom.</p>
+  <div class="g-row"><span class="drag-ghost" id="chip" style="position:static;display:inline-flex;cursor:grab;touch-action:none;pointer-events:auto"><span class="avatar" style="--c:#ff9f0a;width:26px;height:26px;font-size:11px">SK</span>Sam Kim</span><span style="color:var(--secondary)">Drag onto an open place</span></div>
+  <div class="g-stage canvas" id="board">
+    <svg viewBox="0 0 600 260" id="board-svg">
+      <rect class="c-zone" x="20" y="20" width="560" height="220" rx="6"/>
+      <path class="c-wall" d="M20 20h560v220H20z"/>
+      <text class="c-zone-label" x="300" y="44">Room 1</text>
+    </svg>
+    <div class="edit-bar"><b>Edit room</b><button class="icon-btn" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button><button class="btn">Cancel</button><button class="btn primary">Save</button></div>
+    <div class="float-pill"><button class="icon-btn" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><span class="sep"></span><button class="icon-btn" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></div>
+  </div>
+</section>
+
+</main>
+
+<dialog class="dialog" id="dialog"><h2>Sign out?</h2><p>You will need to sign in again to make changes.</p><div class="dialog-actions"><button class="btn" value="cancel">Cancel</button><button class="btn primary danger" value="ok">Sign out</button></div></dialog>
+<div class="spotlight" id="spot" hidden><div class="spotlight-panel"><div class="spotlight-field"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><input placeholder="Search people, rooms and projects" aria-label="Search"></div><ul class="results"></ul></div></div>
+<div class="banner" id="banner" style="transform:translate(-50%,140%);opacity:0"><span>Moved Sam Kim</span><button>Undo</button></div>
+
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const root = document.documentElement, M = window.Motion;
+
+  // icons into nav and menu items
+  for (const el of $$('[data-ico]')) el.insertAdjacentHTML('afterbegin', window.ICONS[el.dataset.ico] || '');
+
+  // colour swatches read live from the tokens, so they follow the theme
+  const roles = [['--bg', 'Page'], ['--canvas', 'Canvas'], ['--surface', 'Surface'], ['--label', 'Label'], ['--secondary', 'Secondary'], ['--tertiary', 'Tertiary'], ['--separator', 'Separator'], ['--fill', 'Fill'], ['--tint', 'Tint'], ['--tint-soft', 'Tint soft'], ['--red', 'Red'], ['--green', 'Green'], ['--orange', 'Orange'], ['--material-thick', 'Material']];
+  $('#swatches').innerHTML = roles.map(([v, n]) => `<div><i style="--v:var(${v})"></i><span>${n}<br><small>${v}</small></span></div>`).join('');
+
+  // ----- appearance (light / dark / system) and theme (default / custom), saved per device -----
+  const pref = () => localStorage.getItem('app.theme') || 'system';
+  const dark = matchMedia('(prefers-color-scheme: dark)');
+  const resolve = () => (pref() === 'system' ? (dark.matches ? 'dark' : 'light') : pref());
+  function applyTheme() {
+    if (root.dataset.theme === resolve()) return;
+    M.switchTheme(() => { root.dataset.theme = resolve(); $('meta[name="theme-color"]').content = resolve() === 'dark' ? '#1c1c1e' : '#f5f5f7'; });
+  }
+  dark.addEventListener('change', applyTheme);
+
+  const CUSTOM = {
+    tint: ['Accent', ['#0071e3', '#5e5ce6', '#bf5af2', '#ff375f', '#ff9f0a', '#30b158']],
+    'item-accent': ['Board: item colour', ['#c7c7cc', '#8e8e93', '#1d1d1f', '#0071e3', '#30b158', '#ffd60a']],
+    item: ['Board: item surface', ['#ffffff', '#f2f2f7', '#fff8e7', '#eef6ff', '#2c2c2e']],
+    free: ['Board: open slots', ['#0071e3', '#30b158', '#ff9f0a', '#bf5af2', '#ff375f']],
+  };
+  const custom = () => ({ tint: '#0071e3', 'item-accent': '#c7c7cc', item: '#ffffff', free: '#0071e3', ...JSON.parse(localStorage.getItem('app.custom') || '{}') });
+  function applyLook() {
+    const on = localStorage.getItem('app.look') === 'custom';
+    if (on) root.dataset.look = 'custom'; else delete root.dataset.look;
+    for (const k of Object.keys(CUSTOM)) on ? root.style.setProperty('--c-' + k, custom()[k]) : root.style.removeProperty('--c-' + k);
+    on ? root.style.setProperty('--c-item-accent-ink', M.inkOn(custom()['item-accent'])) : root.style.removeProperty('--c-item-accent-ink');
+    renderCustom();
+  }
+  function renderCustom() {
+    const on = localStorage.getItem('app.look') === 'custom';
+    $('#custom-rows').innerHTML = on ? Object.entries(CUSTOM).map(([k, [label, opts]]) => `<div class="set-row"><span>${label}</span><div class="swatches" role="radiogroup" aria-label="${label}">${opts.map((c) => `<button class="swatch" role="radio" style="--c:${c}" data-k="${k}" data-c="${c}" aria-checked="${custom()[k] === c}" aria-label="${c}"></button>`).join('')}<label class="swatch more" style="--c:${custom()[k]}"><input type="color" data-k="${k}" value="${custom()[k]}" aria-label="More colours for ${label}"></label></div></div>`).join('') : '';
+  }
+  const setCustom = (k, c) => { localStorage.setItem('app.custom', JSON.stringify({ ...custom(), [k]: c })); applyLook(); };
+  $('#custom-rows').addEventListener('click', (e) => { const b = e.target.closest('[data-c]'); if (b) setCustom(b.dataset.k, b.dataset.c); });
+  $('#custom-rows').addEventListener('change', (e) => { if (e.target.type === 'color') setCustom(e.target.dataset.k, e.target.value); });
+
+  const syncSwitches = () => {
+    $$('#sw-theme button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.value === pref()));
+    $$('#sw-look button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.value === (localStorage.getItem('app.look') || 'default')));
+    $$('#tiles .tile').forEach((b) => b.setAttribute('aria-checked', b.dataset.value === pref()));
+  };
+  const pickTheme = (v) => { localStorage.setItem('app.theme', v); applyTheme(); syncSwitches(); };
+  $('#sw-theme').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) pickTheme(b.dataset.value); });
+  $('#tiles').addEventListener('click', (e) => { const b = e.target.closest('.tile'); if (b) pickTheme(b.dataset.value); });
+  $('#sw-look').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; localStorage.setItem('app.look', b.dataset.value); M.switchTheme(applyLook); syncSwitches(); });
+  syncSwitches(); applyLook();
+
+  // ----- controls -----
+  M.segmented($('#seg'));
+  $('#seg-mini').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) $$('#seg-mini button').forEach((x) => x.setAttribute('aria-pressed', x === b)); });
+  $('#cchips').addEventListener('click', (e) => { const b = e.target.closest('button:not(:disabled)'); if (b) $$('#cchips button').forEach((x) => x.setAttribute('aria-pressed', x === b)); });
+
+  // sidebar collapse, account menu
+  $('#toggle-side').addEventListener('click', () => { const a = $('#demo-app'); innerWidth <= 820 ? $('#demo-side').classList.toggle('open') : a.classList.toggle('no-sidebar'); });
+  $('#acct').addEventListener('click', () => { const open = $('#acct-menu').hidden; $('#acct-menu').hidden = !open; $('#acct').setAttribute('aria-expanded', open); });
+  document.addEventListener('click', (e) => { if (!e.target.closest('.account-wrap')) { $('#acct-menu').hidden = true; $('#acct').setAttribute('aria-expanded', false); } });
+
+  // dialog
+  const dlg = $('#dialog');
+  const openDialog = () => { $('#acct-menu').hidden = true; dlg.showModal(); };
+  $('#open-dialog').addEventListener('click', openDialog); $('#open-dialog-2').addEventListener('click', openDialog);
+  dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.closest('[value]')) dlg.close(); });
+
+  // spotlight
+  const spot = $('#spot');
+  const openSpot = () => { spot.hidden = false; $('input', spot).focus(); };
+  $('#open-spot').addEventListener('click', openSpot); $('#open-spot-2').addEventListener('click', openSpot);
+  spot.addEventListener('click', (e) => { if (e.target === spot) spot.hidden = true; });
+  addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSpot(); } if (e.key === 'Escape') spot.hidden = true; });
+  $('input', spot).addEventListener('input', (e) => {
+    const q = e.target.value.toLowerCase(), all = ['Alex Rivera', 'Alexis Lin', 'Sam Kim', 'Jo Lee', 'Design', 'Engineering', 'Project A'];
+    $('.results', spot).innerHTML = q ? all.filter((n) => n.toLowerCase().includes(q)).map((n) => `<li><button class="result">${n}</button></li>`).join('') || '<li class="empty"><h3>No results</h3><p>Try a name, a room or a project.</p></li>' : '';
+  });
+
+  // banner: springs up, waits, springs away
+  const ban = $('#banner'), by = new M.Value(140);
+  by.on((v) => { ban.style.transform = `translate(-50%, ${v}%)`; ban.style.opacity = Math.max(0, 1 - v / 100); });
+  let banT;
+  const showBanner = () => { clearTimeout(banT); by.to(0, M.springs.sheet); banT = setTimeout(() => by.to(140, M.springs.ui), 4000); };
+  $('#show-banner').addEventListener('click', showBanner);
+  $('button', ban).addEventListener('click', () => by.to(140, M.springs.ui));
+
+  // error state
+  $('#err-btn').addEventListener('click', () => { const f = $('#err-field'); f.setAttribute('aria-invalid', 'true'); $('#err-msg').textContent = 'That code is too short. Codes have 6 digits.'; M.shake($('#err-card')); });
+  $('#err-field').addEventListener('input', (e) => { e.target.removeAttribute('aria-invalid'); $('#err-msg').textContent = ''; });
+  $('#si-btn').addEventListener('click', () => M.shake($('#si-card')));
+
+  // ----- canvas: items with two slots each; drag a person onto an open one -----
+  const NS = 'http://www.w3.org/2000/svg', svg = $('#board-svg');
+  const names = [['AR', 'JL'], [null, 'TP'], ['MC', null], [null, null], ['DN', 'RB'], [null, 'KO']];
+  names.forEach((pair, i) => {
+    const x = 70 + (i % 3) * 170, y = 70 + Math.floor(i / 3) * 90, g = document.createElementNS(NS, 'g');
+    g.setAttribute('class', 'item'); g.setAttribute('tabindex', '0');
+    g.innerHTML = `<rect class="body" x="${x}" y="${y}" width="120" height="64" rx="6"/><rect class="accent" x="${x + 48}" y="${y - 10}" width="24" height="10" rx="3"/><text class="tag" x="${x + 60}" y="${y - 2}">${i + 1}</text>` +
+      pair.map((n, j) => `<g class="slot ${n ? 'is-taken' : 'is-free'}"><rect x="${x + 4 + j * 58}" y="${y + 4}" width="54" height="56" rx="4"/><text x="${x + 31 + j * 58}" y="${y + 36}">${n || 'Open'}</text></g>`).join('');
+    g.addEventListener('click', () => { $$('.item', svg).forEach((it) => it.classList.toggle('is-selected', it === g)); });
+    svg.append(g);
+  });
+  const chip = $('#chip'), board = $('#board');
+  let drag = null;
+  chip.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); chip.setPointerCapture(e.pointerId);
+    const ghost = chip.cloneNode(true); ghost.removeAttribute('id'); ghost.style.cssText = 'position:fixed;left:0;top:0;pointer-events:none;z-index:60';
+    document.body.append(ghost); chip.style.opacity = '.3'; board.classList.add('is-dragging');
+    $$('.slot.is-free', svg).forEach((s) => s.classList.add('is-target'));
+    const sc = new M.Value(1).on((v) => { drag && (drag.s = v); });
+    drag = { ghost, ox: e.offsetX, oy: e.offsetY, s: 1 }; sc.to(1.06, M.springs.lift);
+    move(e);
+  });
+  const move = (e) => {
+    if (!drag) return;
+    drag.ghost.style.transform = `translate(${e.clientX - drag.ox}px, ${e.clientY - drag.oy}px) scale(${drag.s})`;
+    const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest('.slot.is-target');
+    $$('.slot.is-hot', svg).forEach((s) => s !== hit && s.classList.remove('is-hot'));
+    hit?.classList.add('is-hot');
+  };
+  chip.addEventListener('pointermove', move);
+  const end = () => {
+    if (!drag) return;
+    const hot = $('.slot.is-hot', svg);
+    drag.ghost.remove(); drag = null; chip.style.opacity = ''; board.classList.remove('is-dragging');
+    $$('.slot', svg).forEach((s) => s.classList.remove('is-target', 'is-hot'));
+    if (hot) { hot.classList.replace('is-free', 'is-taken'); $('text', hot).textContent = 'SK'; M.land(hot); showBanner(); }
+  };
+  chip.addEventListener('pointerup', end); chip.addEventListener('pointercancel', end);
+})();
+</script>
+</body>
+</html>

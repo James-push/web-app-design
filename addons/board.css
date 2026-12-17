@@ -1,0 +1,52 @@
+/* web-app-design · OPTIONAL add-on: board
+   Only for systems with a visual board (a map, a plan, a kanban-like layout) where things are placed in slots
+   and dragged between them. Load after components.css. Nothing in the core depends on it. */
+
+:root {
+  --c-item: var(--surface);       /* the main object on the board */
+  --c-item-accent: #c7c7cc;       /* a secondary part of it (a tab, a label plate) */
+  --c-item-accent-ink: var(--tertiary);  /* text on --c-item-accent; set by JS with Motion.inkOn */
+  --c-free: #0071e3;              /* the "open slot" colour */
+  --free-soft: var(--tint-soft);
+  --free-strong: var(--tint-strong);
+}
+[data-theme="dark"] { --c-item-accent: #3a3a3c; --free-soft: var(--tint-soft); --free-strong: var(--tint-strong); }
+[data-look="custom"] { --free-soft: color-mix(in srgb, var(--c-free) 14%, transparent); --free-strong: color-mix(in srgb, var(--c-free) 32%, transparent); }
+.nav-item.drop-over { background: var(--tint); color: #fff; }  /* a dragged thing held over a nav entry opens it */
+.nav-item.drop-over .ico, .nav-item.drop-over .count { color: #fff; }
+
+/* ---------- canvas: a board of items you can pan, zoom, select and drop onto ---------- */
+.canvas { position: relative; flex: 1; overflow: hidden; background: var(--canvas); touch-action: none; }
+.canvas svg { width: 100%; height: 100%; user-select: none; -webkit-user-select: none; }
+.c-wall { fill: none; stroke: #c7c7cc; stroke-width: 3; stroke-linejoin: round; }
+.c-zone { fill: #f2f2f5; stroke: #e1e1e6; }
+.c-zone-label { font-size: 11px; fill: var(--tertiary); text-anchor: middle; font-weight: 500; }
+[data-theme="dark"] .c-wall { stroke: #48484a; }
+[data-theme="dark"] .c-zone { fill: #242426; stroke: #38383a; }
+.item { cursor: pointer; }
+.item .body { fill: var(--c-item); stroke: #d2d2d7; stroke-width: 1; transition: stroke .15s; }
+[data-theme="dark"] .item .body { stroke: #48484a; }
+[data-look="custom"] .item .body { fill: var(--c-item); }
+.item:hover .body { stroke: #a1a1a6; }
+.item.is-selected .body, .item:focus-visible .body { stroke: var(--tint); stroke-width: 2; }
+.item:focus-visible { outline: none; }
+.item .accent { fill: var(--c-item-accent); }
+.item .tag { font-size: 7.5px; font-weight: 600; fill: var(--c-item-accent-ink); text-anchor: middle; font-variant-numeric: tabular-nums; pointer-events: none; }
+.slot rect { fill: transparent; }
+.slot text { font-size: 8.2px; font-weight: 590; fill: var(--label); text-anchor: middle; pointer-events: none; }
+.slot.is-free rect { fill: var(--free-soft); }
+.slot.is-free text { fill: var(--c-free); font-weight: 500; }
+.slot.is-taken { cursor: grab; }
+.slot.is-away rect { fill-opacity: .45; stroke-dasharray: 3 2; }
+/* while dragging: targets breathe, the one under the pointer dips, the rest step back */
+.is-dragging .slot.is-target rect { fill: var(--free-strong); stroke: var(--c-free); animation: target-pulse 1.1s ease-in-out infinite; transform-box: fill-box; transform-origin: center; transition: transform .14s var(--ease-bounce); }
+.is-dragging .slot.is-target.is-hot rect { fill: var(--c-free); transform: scale(.9); }
+.is-dragging .slot.is-target.is-hot text { fill: #fff; }
+.is-dragging .slot:not(.is-target) { opacity: .35; }
+@keyframes target-pulse { 0%, 100% { stroke-opacity: .25; stroke-width: 1; } 50% { stroke-opacity: 1; stroke-width: 2.4; } }
+.slot.landed rect { transform-box: fill-box; transform-origin: center; animation: land .28s var(--ease-bounce); }
+@keyframes land { 0% { transform: scale(.86); } 60% { transform: scale(1.05); } 100% { transform: scale(1); } }
+/* the lifted thing that follows the pointer */
+.drag-ghost { position: fixed; left: 0; top: 0; z-index: 40; display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 20px; background: var(--surface); box-shadow: 0 2px 6px rgba(0,0,0,.08), 0 18px 40px rgba(0,0,0,.2); pointer-events: none; font-weight: 600; will-change: transform; }
+.canvas.file-over { box-shadow: inset 0 0 0 3px var(--tint); background: color-mix(in srgb, var(--tint) 6%, var(--canvas)); }
+
