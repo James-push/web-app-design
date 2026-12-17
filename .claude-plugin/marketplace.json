@@ -6,7 +6,7 @@
     {
       "name": "web-app-design",
       "description": "A ready design system for web apps people work in: tokens, components, motion, a live gallery, and audit/suggest/fix modes.",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "source": "./",
       "skills": ["./skills/web-app-design"],
       "author": { "name": "James-push" },

@@ -18,7 +18,20 @@ gallery. Everything here came out of a shipped internal app and was renamed to g
 | `motion.js` | `window.Motion`: spring `Value`, spring presets, flick projection, rubber-band, pointer speed tracker, sheet detents, segmented thumb, theme switch, `inkOn`, `land`, `shake`. |
 | `gallery.html` | Every token and component live, with Light/Dark/System and Default/Custom switches. Open it through any static server (or `node serve.mjs` → http://localhost:5180/gallery.html). Copy markup from it. |
 | `assets/` | `icons.js` (Ionicons outline, MIT), placeholder `logo.svg`, `logo-white.svg`, `photo.svg`. |
-| `references/` | The why and the details: `foundations.md`, `components.md`, `patterns.md`, `motion.md`, `brand.md`, `accessibility.md`. Read the one you need. |
+| `scripts/check.mjs` | The checker: `node scripts/check.mjs <files or folder>` lists FAIL/WARN by checklist code with `file:line`. Node 18+, no packages. |
+| `references/` | `placement.md` (where every kind of thing goes), `checklist.md` (when a screen is done), `foundations.md`, `components.md`, `patterns.md`, `motion.md`, `brand.md`, `accessibility.md`. Read the one you need. |
+
+## Every time: the finish gate
+
+Whatever the mode or request, before you say a screen is done:
+1. Place things by `references/placement.md`: logo and account in the sidebar, title left and actions right in the
+   toolbar, one primary per area on the right, destructive actions apart, the selected item in the drawer.
+2. Run `node <skill>/scripts/check.mjs <changed files>` (`<skill>` is this folder). Fix every FAIL. Fix each WARN
+   or say in one line why it stays.
+3. Go through `references/checklist.md` by looking at the screen: light, dark, Custom, 375px and 1440px. If you
+   can open a browser, do; if not, say which checks you could not see.
+4. Report: what changed, checker result (FAIL/WARN counts), checklist lines that still fail, and what to confirm.
+Never report a check you did not run.
 
 ## Modes
 
@@ -27,16 +40,17 @@ folder, URL or screen name. No target: the screen or files the user is working o
 
 ### audit — find problems, change nothing
 1. Read the target's markup and styles; open it in a browser if one is available, in light and dark and at 375px.
-2. Check, in this order: tokens (hard-coded colours, sizes, shadows), layout (shell, 16px rhythm, alignment),
+2. Run `scripts/check.mjs` on the target. Then check, in this order (codes from `references/checklist.md`): tokens (hard-coded colours, sizes, shadows), layout (shell, 16px rhythm, alignment),
    components (right class, one primary per area, icon buttons named), states (empty, loading, error, disabled,
-   focus), dark mode and Custom, phone width, accessibility (`references/accessibility.md`), copy (plain sentences).
-3. Report a numbered list, worst first, grouped **Must fix / Should fix / Nice to have**. Each item: where
-   (`file:line` or the screen part), what is wrong, the fix in one or two lines (the class or token to use).
+   focus), dark mode and Custom, phone width, accessibility (`references/accessibility.md`), copy (plain sentences),
+   placement (`references/placement.md`).
+3. Report a numbered list, worst first, grouped **Must fix / Should fix / Nice to have**. Each item: its checklist
+   code, where (`file:line` or the screen part), what is wrong, the fix in one or two lines (the class or token to use).
 4. End with a score out of 10 per area and the three fixes that would help most. Edit nothing.
 
 ### suggest — a better approach
 1. Find what the screen is for and what people do most on it.
-2. Compare it with the patterns in `references/patterns.md`. Look for the bigger wins first: wrong pattern
+2. Compare it with `references/patterns.md` and `references/placement.md`. Look for the bigger wins first: wrong pattern
    (a long form that should be a list + edit drawer, a page of cards that should be a table, a confirm dialog that
    should be Undo, a settings page of loose fields that should be `.set-row`s), missing answer-first numbers,
    too many primary buttons, steps that could be one.
@@ -63,7 +77,8 @@ project's real data and events, add its states, and check it in both themes. Unk
 
 ### fix — audit, then repair
 Run **audit**, then apply the Must fix and Should fix items, smallest safe change first, without changing
-behaviour. Re-check, then report what was fixed and what was left and why.
+behaviour. Re-run the checker and the checklist, then report before/after counts, what was fixed, and what was
+left and why.
 
 ## Start a new web system
 

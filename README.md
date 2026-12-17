@@ -8,7 +8,7 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-24292f?style=flat" alt="MIT License" /></a>
   &nbsp;
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.0.0-0071e3?style=flat" alt="Version 1.0.0" /></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.1.0-0071e3?style=flat" alt="Version 1.1.0" /></a>
   &nbsp;
   <img src="https://img.shields.io/badge/agents-Claude%20%C2%B7%20Codex%20%C2%B7%20Cursor-24292f?style=flat" alt="Works with Claude, Codex and Cursor" />
   &nbsp;
@@ -113,6 +113,21 @@ Type a mode after the skill name, then what to look at:
 | `add <component>` | Adds one component wired to real data, with its empty, loading and error states. |
 | `fix` | Runs the audit and applies the fixes, smallest safe change first. |
 
+## Checks
+
+Every mode ends with the same finish gate, so screens come out consistent whoever builds them:
+
+1. **Placement** — every kind of thing goes in one place ([`placement.md`](skills/web-app-design/references/placement.md)): logo and account in the sidebar, title left and actions right, one primary per area, destructive actions apart, the selected item in the drawer.
+2. **Checker** — `node skills/web-app-design/scripts/check.mjs src/` reads your files and lists FAIL and WARN with `file:line`: raw colours, off-scale font sizes, removed focus outlines, icon buttons without names, images without alt, browser alerts, vague button labels, placeholder text, missing empty states, animations without reduced motion. No packages; exits 1 on FAIL so it can run in CI.
+3. **Checklist** — 31 checks in six groups ([`checklist.md`](skills/web-app-design/references/checklist.md)): tokens, placement, components, themes and sizes, accessibility, words. The agent checks the screen in light, dark, Custom, 375px and 1440px and reports what it could not see.
+
+```
+FAIL  A2  src/pages/users.html:42  icon-only button without aria-label
+WARN  T1  src/styles/app.css:118   raw colour #ff375f: use a token (var(--label), var(--tint) …)
+
+12 files · 1 FAIL · 1 WARN
+```
+
 No mode: the agent follows your request using the system.
 
 ## What's inside
@@ -122,10 +137,11 @@ No mode: the agent follows your request using the system.
 | `skills/web-app-design/SKILL.md` | Instructions for the agent: the rules, the modes, how to start or restyle an app |
 | `tokens.css` | Every colour, size, radius, shadow, material and easing; light, dark and Custom |
 | `components.css` | Layout, buttons, fields, toggles, segmented controls, cards, tables, drawer, menus, dialogs, search, banner, states, sign-in |
+| `scripts/check.mjs` | The checker: FAIL/WARN by checklist code, `file:line`, no packages |
 | `motion.js` | Springs, flick projection, sheet detents, theme switch, readable-text helper, land and shake |
 | `addons/board.css` | Optional: a visual board with drag-and-drop, for apps that need one |
 | `gallery.html` | Every token and component live, with Light/Dark and Default/Custom switches |
-| `references/` | Foundations, components, patterns, motion, brand and accessibility |
+| `references/` | Placement, done checklist, foundations, components, patterns, motion, brand and accessibility |
 | `assets/` | Icons (Ionicons, MIT) and a placeholder logo and photo to replace with your own |
 
 ## Use it without an AI

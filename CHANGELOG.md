@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0 — 2026-12-17
+
+- Finish gate on every mode: placement, checker, checklist, honest report.
+- `references/placement.md`: where every kind of thing goes on a screen, in a form, a table, and on a phone.
+- `references/checklist.md`: 31 numbered checks (T, P, C, S, A, W) that audit reports cite.
+- `scripts/check.mjs`: a no-package checker with FAIL/WARN by code and `file:line`; exits 1 on FAIL.
+
 ## 1.0.0 — 2026-12-17
 
 - First release: tokens (light, dark, Custom), core components, `motion.js`, live gallery.
