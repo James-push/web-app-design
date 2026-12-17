@@ -26,6 +26,8 @@ The markup for each is in `gallery.html`; search for the class. States listed ar
 | Table | `.table` (+ `.clickable`), `.r`, `.truncate`, `.with-avatar`, `.chev`, `tr.is-selected`, `.opt-1/.opt-2` | columns hide by container width | horizontal rules on every cell |
 | Pager | `.pager` | | |
 | Activity log | `.table.log` (chip · sentence · `.when`) | `.what-more` second line | codes or ids in the sentence |
+| Slide-over menu (phone) | `.slide-over` + `.scrim` | slides from the left, scrim closes it | on desktop (use the sidebar) |
+| Bottom sheet (phone) | `.sheet` > `.grabber` + `.sheet-body` (+ `.sheet-actions`) | detents half/full/closed with `Motion` | for tiny confirmations (use a dialog) |
 | Drawer | `.drawer` > `.grabber` + `.drawer-body` > `.drawer-head` | column on desktop, bottom sheet on phone | a scrim on desktop |
 | Menu | `.menu` > `.menu-label`, `.menu-item` (+`small`, `.danger`), `hr` | tint on hover | more than ~8 items |
 | Dialog | `dialog.dialog` > h2, p, `.dialog-actions` | pop-in, dim backdrop | for anything undoable |

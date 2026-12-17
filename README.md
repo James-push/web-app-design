@@ -8,7 +8,7 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-24292f?style=flat" alt="MIT License" /></a>
   &nbsp;
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.1.0-0071e3?style=flat" alt="Version 1.1.0" /></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.2.0-0071e3?style=flat" alt="Version 1.2.0" /></a>
   &nbsp;
   <img src="https://img.shields.io/badge/agents-Claude%20%C2%B7%20Codex%20%C2%B7%20Cursor-24292f?style=flat" alt="Works with Claude, Codex and Cursor" />
   &nbsp;
@@ -36,6 +36,13 @@ spring animations, a live gallery of every part, and modes to audit, suggest, re
     <td colspan="2"><img src="docs/signin-light.png" alt="Sign-in page with a washed-out photo, a logo and a white card" /></td>
   </tr>
 </table>
+
+## Phone layout
+
+<p align="center"><img src="docs/phone-light.png" alt="On a phone: the menu slides over from the left with a dimmed page behind, and details open in a bottom sheet" width="720" /></p>
+
+Under 820px the sidebar becomes a slide-over menu and the details drawer becomes a bottom sheet that snaps to
+half, full or closed, follows a flick, and keeps Save within thumb reach.
 
 ## Install
 
@@ -99,6 +106,7 @@ On Windows use a junction: `New-Item -ItemType Junction -Path $HOME\.claude\skil
 Type a mode after the skill name, then what to look at:
 
 ```
+/web-app-design review
 /web-app-design audit src/pages/users
 /web-app-design suggest settings page
 /web-app-design add table
@@ -106,6 +114,7 @@ Type a mode after the skill name, then what to look at:
 
 | Mode | What it does |
 | --- | --- |
+| `review` | Reviews the whole app: maps every screen, runs the checker on everything, audits each screen, finds what's inconsistent across screens, scores each area, and suggests the five changes with the biggest effect, in order. Changes nothing. |
 | `audit` | Checks a screen or app in light, dark and at phone width. Lists problems worst first with the fix for each, scores each area, names the top three fixes. Changes nothing. |
 | `suggest` | Works out what the screen is for and proposes up to three better ways to build it, then recommends one. |
 | `new` | Starts a new app: asks for name, accent, logo, sign-in and main screens, then builds the layout and screens. |
@@ -142,11 +151,11 @@ No mode: the agent follows your request using the system.
 | `addons/board.css` | Optional: a visual board with drag-and-drop, for apps that need one |
 | `gallery.html` | Every token and component live, with Light/Dark and Default/Custom switches |
 | `references/` | Placement, done checklist, foundations, components, patterns, motion, brand and accessibility |
-| `assets/` | Icons (Ionicons, MIT) and a placeholder logo and photo to replace with your own |
+| `assets/` | A placeholder logo and photo to replace with your own |
 
 ## Use it without an AI
 
-1. Copy `tokens.css`, `components.css`, `motion.js` and `assets/icons.js` into your project.
+1. Copy `tokens.css`, `components.css` and `motion.js` into your project and add [Lucide](https://lucide.dev) icons (or keep Phosphor, Tabler or Heroicons if you already use one).
 2. Set your accent colour, logo and sign-in photo (`references/brand.md`).
 3. Open `gallery.html` through any static server (`node serve.mjs` works) and copy the markup you need.
    Add `?theme=dark` or `?only=controls` to the URL to see one theme or one section.
@@ -158,6 +167,9 @@ Yes. It is plain CSS classes and a small script, so it works in any stack. The a
 
 **Can I use my own brand?**  
 Yes. Change the accent in `tokens.css`, put your logo (in colour and in white) and your sign-in photo in place. Everything else follows.
+
+**Which icons does it use?**  
+[Lucide](https://lucide.dev) by default, from npm or its script. If your app already uses Phosphor, Tabler or Heroicons, the agent keeps that set.
 
 **Does it support dark mode and accessibility?**  
 Every component has a dark version, visible focus, keyboard support, and respects reduced motion, reduced transparency and higher contrast.

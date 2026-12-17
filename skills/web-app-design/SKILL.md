@@ -1,6 +1,6 @@
 ---
 name: web-app-design
-description: A ready design system for web systems people work in — admin panels, dashboards, internal tools, CRMs, list-and-edit screens, settings, sign-in. Apple-style shell (sidebar · stage · drawer), light and dark, a user Custom theme, tokens, components, springs and a live gallery. Use when starting a new web system or restyling an existing one, when adding a screen or component to one, or when the user asks for "our design system", "the house style", the component gallery, or for a screen to match it. Modes: audit, suggest, new, restyle, add <component>, fix.
+description: A ready design system for web systems people work in — admin panels, dashboards, internal tools, CRMs, list-and-edit screens, settings, sign-in. Apple-style shell (sidebar · stage · drawer), light and dark, a user Custom theme, tokens, components, springs and a live gallery. Use when starting a new web system or restyling an existing one, when adding a screen or component to one, or when the user asks for "our design system", "the house style", the component gallery, or for a screen to match it. Modes: review (whole app), audit, suggest, new, restyle, add <component>, fix.
 ---
 
 # web-app-design
@@ -17,9 +17,23 @@ gallery. Everything here came out of a shipped internal app and was renamed to g
 | `addons/board.css` | **Optional.** A visual board with slots and drag-and-drop. Skip it unless the system really has a board. |
 | `motion.js` | `window.Motion`: spring `Value`, spring presets, flick projection, rubber-band, pointer speed tracker, sheet detents, segmented thumb, theme switch, `inkOn`, `land`, `shake`. |
 | `gallery.html` | Every token and component live, with Light/Dark/System and Default/Custom switches. Open it through any static server (or `node serve.mjs` → http://localhost:5180/gallery.html). Copy markup from it. |
-| `assets/` | `icons.js` (Ionicons outline, MIT), placeholder `logo.svg`, `logo-white.svg`, `photo.svg`. |
+| `assets/` | Placeholder `logo.svg`, `logo-white.svg`, `photo.svg` to replace with the brand's own. Icons come from a library (below). |
 | `scripts/check.mjs` | The checker: `node scripts/check.mjs <files or folder>` lists FAIL/WARN by checklist code with `file:line`. Node 18+, no packages. |
 | `references/` | `placement.md` (where every kind of thing goes), `checklist.md` (when a screen is done), `foundations.md`, `components.md`, `patterns.md`, `motion.md`, `brand.md`, `accessibility.md`. Read the one you need. |
+
+## Icons
+
+Use a maintained icon library, never hand-drawn SVGs. Default: **Lucide** (`lucide`, `lucide-react`, `lucide-vue-next`,
+`lucide-svelte`, or the UMD script for plain HTML; ISC licence). If the project already uses Phosphor, Tabler or
+Heroicons, keep that one. One library per app, outline style, 16–20px, `stroke-width` 1.75, colour from
+`currentColor`. Icon-only buttons always carry `aria-label`.
+
+## Phone layout
+
+Under 820px: the sidebar becomes a **slide-over menu** (`.slide-over` + `.scrim`, opened from the toolbar's menu
+button), and the details drawer becomes a **bottom sheet** (`.sheet` with a `.grabber`) with detents half · full ·
+closed driven by `Motion` (spring, flick projection, rubber-band past the top). Primary actions sit at the bottom
+of the sheet within thumb reach (`.sheet-actions`). See the Phone section of `gallery.html`.
 
 ## Every time: the finish gate
 
@@ -37,6 +51,23 @@ Never report a check you did not run.
 
 The first word after the skill name picks a mode (`/web-app-design audit`). The rest is the target: a file,
 folder, URL or screen name. No target: the screen or files the user is working on. No mode: follow the request.
+
+### review — the whole app: audit and suggest
+For a full design review of an app, not one screen. Edits nothing.
+1. **Map it.** List every screen (routes, pages, templates) and the main jobs people do. Note the stack and the
+   icon library in use.
+2. **Run the checker on everything** (`scripts/check.mjs <src>`) and summarise by code.
+3. **Audit each screen** against `references/checklist.md`, in light, dark and 375px. Keep it short per screen.
+4. **Check consistency across screens:** the same thing in the same place (`references/placement.md`), one
+   button style, one table style, one way to edit (drawer), one way to confirm (Undo or dialog), one icon set,
+   the same words for the same things, the same empty/loading/error states.
+5. **Look at the whole:** navigation (can people tell where they are and get anywhere in two steps?), the main
+   jobs (how many steps each takes), the phone layout (menu as slide-over, details as bottom sheet), dark mode.
+6. **Suggest** at most five app-wide changes with the biggest effect, each with the problem, the change, the
+   screens it touches and the effort (S/M/L). Recommend an order.
+7. **Report** as: summary (3 lines and an overall score out of 10) → scores per area (tokens, placement,
+   components, states, themes, phone, accessibility, words) → per-screen findings with checklist codes → the
+   cross-screen inconsistencies → the suggestions in order. Offer `fix` or `restyle` as the next step.
 
 ### audit — find problems, change nothing
 1. Read the target's markup and styles; open it in a browser if one is available, in light and dark and at 375px.
@@ -60,7 +91,7 @@ folder, URL or screen name. No target: the screen or files the user is working o
 ### new — start a web app
 1. Ask once for: app name, accent colour (or use the default), logo files (or the placeholders), sign-in
    provider, and the main screens.
-2. Copy `tokens.css`, `components.css`, `motion.js`, `assets/icons.js` (and `addons/board.css` only if a board is
+2. Copy `tokens.css`, `components.css`, `motion.js`, the icon library (and `addons/board.css` only if a board is
    needed) into the project. Set the brand slots (`references/brand.md`) and the pre-paint script.
 3. Build the shell, then one screen per main section from the patterns, each with its empty, loading and error
    states. Check light, dark and 375px.
@@ -82,7 +113,7 @@ left and why.
 
 ## Start a new web system
 
-1. Copy `tokens.css`, `components.css`, `motion.js` and `assets/icons.js` into the project (`addons/` only if needed).
+1. Copy `tokens.css`, `components.css` and `motion.js` into the project and add the icon library (`addons/` only if needed).
 2. Fill the brand slots (`references/brand.md`): the accent (`--tint`, light and dark values), the logo in colour
    and in white, the sign-in photo, the one-line promise.
 3. Add the pre-paint script from `gallery.html`'s `<head>` so the saved theme applies before first paint.

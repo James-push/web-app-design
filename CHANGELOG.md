@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 — 2026-12-17
+
+- New `review` mode: audits and suggests for the whole app, with cross-screen consistency and scores per area.
+- Phone layout: `.slide-over` menu with `.scrim`, `.sheet` bottom sheet with half/full/closed detents; Phone section in the gallery.
+- Icons: Lucide by default (or the project's own Phosphor, Tabler or Heroicons); bundled Ionicons file no longer used.
+
 ## 1.1.0 — 2026-12-17
 
 - Finish gate on every mode: placement, checker, checklist, honest report.

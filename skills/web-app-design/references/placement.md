@@ -47,7 +47,8 @@ People find things where they found them last time. Put each kind of thing in on
 | Nothing to show | Empty state in the place of the content, with the action that fixes it |
 
 ## Phone (≤ 820px)
-- Sidebar becomes a slide-over opened from the toolbar's left button.
-- Drawer becomes a bottom sheet (half, full, closed); the grabber is at the top.
+- Sidebar becomes a slide-over menu (`.slide-over` + `.scrim`) opened from the toolbar's left menu button.
+- Drawer becomes a bottom sheet (`.sheet`): opens at half, drags to full or down to close; the grabber is at the top,
+  its touch area at least 44px wide; Save and Cancel stacked full width at the bottom (`.sheet-actions`).
 - Toolbar wraps: title row, then search/filter row. Primary actions stay reachable with a thumb (bottom of a sheet or the page head).
 - Tables drop optional columns; never scroll sideways unless it's a real data grid.
