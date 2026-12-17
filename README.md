@@ -9,7 +9,7 @@ components, small spring animations, and a live gallery of every part. No framew
 ### Any AI coding agent (Claude Code, Codex, Cursor, Copilot and others)
 
 ```sh
-npx skills add <github-owner>/web-app-design
+npx skills add James-push/web-app-design
 ```
 
 This uses the open `skills` installer and asks which agents to install for.
